@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayat Al-Quran dengan Bilangan Asli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+            text-align: right;
+        }
+        .number-highlight {
+            background-color: #ef4444;
+            color: white;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 to-green-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-emerald-800 mb-2">📖 Ayat Al-Quran dengan Bilangan Asli</h1>
+            <p class="text-emerald-600 text-lg">Kumpulan ayat-ayat suci yang mengandung angka dalam teks Arab</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-2xl font-bold text-emerald-600" id="totalAyat">0</div>
+                <div class="text-sm text-gray-600">Total Ayat</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-2xl font-bold text-emerald-600" id="totalBilangan">0</div>
+                <div class="text-sm text-gray-600">Bilangan Unik</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-2xl font-bold text-emerald-600" id="totalSurah">0</div>
+                <div class="text-sm text-gray-600">Surah Terwakili</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-2xl font-bold text-emerald-600" id="displayedAyat">0</div>
+                <div class="text-sm text-gray-600">Ayat Ditampilkan</div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Controls -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">🔍 Cari Surah atau Terjemahan</label>
+                    <input type="text" id="searchInput" placeholder="Ketik nama surah atau kata kunci..." 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">🔢 Filter Berdasarkan Bilangan</label>
+                    <select id="numberFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <option value="">Semua Bilangan</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="resetBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium">
+                        🔄 Reset Filter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verses Container -->
+        <div id="versesContainer" class="space-y-6">
+            <!-- Verses will be dynamically loaded here -->
+        </div>
+
+        <!-- No Results Message -->
+        <div id="noResults" class="hidden text-center py-12">
+            <div class="text-6xl mb-4">🔍</div>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2">Tidak ada ayat yang ditemukan</h3>
+            <p class="text-gray-500">Coba ubah kata kunci pencarian atau filter bilangan</p>
+        </div>
+    </div>
+
+    <script>
+        // Data ayat Al-Quran dengan bilangan asli
+        const versesData = [
+            {
+                surah: "Al-Baqarah",
+                ayat: 196,
+                arabicText: "فَمَن تَمَتَّعَ بِالْعُمْرَةِ إِلَى الْحَجِّ فَمَا اسْتَيْسَرَ مِنَ الْهَدْيِ ۚ فَمَن لَّمْ يَجِدْ فَصِيَامُ ثَلَاثَةِ أَيَّامٍ فِي الْحَجِّ وَسَبْعَةٍ إِذَا رَجَعْتُمْ ۗ تِلْكَ عَشَرَةٌ كَامِلَةٌ",
+                translation: "Barangsiapa yang mengerjakan umrah, kemudian dilanjutkan dengan haji, maka (wajib membayar) dam yang mudah didapat. Tetapi jika ia tidak menemukan (dam), maka wajib berpuasa tiga hari dalam masa haji dan tujuh hari lagi apabila kamu telah pulang kembali. Itulah sepuluh hari yang sempurna.",
+                numbers: ["ثَلَاثَةِ", "سَبْعَةٍ", "عَشَرَةٌ"],
+                numberValues: [3, 7, 10]
+            },
+            {
+                surah: "Al-Baqarah",
+                ayat: 228,
+                arabicText: "وَالْمُطَلَّقَاتُ يَتَرَبَّصْنَ بِأَنفُسِهِنَّ ثَلَاثَةَ قُرُوءٍ",
+                translation: "Wanita-wanita yang ditalak handaklah menahan diri (menunggu) tiga kali quru'.",
+                numbers: ["ثَلَاثَةَ"],
+                numberValues: [3]
+            },
+            {
+                surah: "Al-Baqarah",
+                ayat: 234,
+                arabicText: "وَالَّذِينَ يُتَوَفَّوْنَ مِنكُمْ وَيَذَرُونَ أَزْوَاجًا يَتَرَبَّصْنَ بِأَنفُسِهِنَّ أَرْبَعَةَ أَشْهُرٍ وَعَشْرًا",
+                translation: "Orang-orang yang meninggal dunia di antaramu dengan meninggalkan isteri-isteri (hendaklah para isteri itu) menahan diri (menunggu) empat bulan sepuluh hari.",
+                numbers: ["أَرْبَعَةَ", "عَشْرًا"],
+                numberValues: [4, 10]
+            },
+            {
+                surah: "Al-Baqarah",
+                ayat: 261,
+                arabicText: "مَّثَلُ الَّذِينَ يُنفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنبَتَتْ سَبْعَ سَنَابِلَ فِي كُلِّ سُنبُلَةٍ مِّائَةُ حَبَّةٍ",
+                translation: "Perumpamaan (nafkah yang dikeluarkan oleh) orang-orang yang menafkahkan hartanya di jalan Allah adalah serupa dengan sebutir benih yang menumbuhkan tujuh bulir, pada tiap-tiap bulir seratus biji.",
+                numbers: ["سَبْعَ", "مِّائَةُ"],
+                numberValues: [7, 100]
+            },
+            {
+                surah: "Yusuf",
+                ayat: 43,
+                arabicText: "وَقَالَ الْمَلِكُ إِنِّي أَرَىٰ سَبْعَ بَقَرَاتٍ سِمَانٍ يَأْكُلُهُنَّ سَبْعٌ عِجَافٌ وَسَبْعَ سُنبُلَاتٍ خُضْرٍ وَأُخَرَ يَابِسَاتٍ",
+                translation: "Raja berkata (kepada orang-orang terkemuka dari kaumnya): \"Sesungguhnya aku bermimpi melihat tujuh ekor sapi betina yang gemuk-gemuk dimakan oleh tujuh ekor sapi betina yang kurus-kurus dan tujuh bulir (gandum) yang hijau dan (tujuh) lainnya yang kering.\"",
+                numbers: ["سَبْعَ", "سَبْعٌ", "سَبْعَ"],
+                numberValues: [7, 7, 7]
+            },
+            {
+                surah: "Yusuf",
+                ayat: 47,
+                arabicText: "قَالَ تَزْرَعُونَ سَبْعَ سِنِينَ دَأَبًا فَمَا حَصَدتُّمْ فَذَرُوهُ فِي سُنبُلِهِ إِلَّا قَلِيلًا مِّمَّا تَأْكُلُونَ",
+                translation: "Yusuf berkata: \"Supaya kamu bertanam tujuh tahun (lamanya) sebagaimana biasa; maka apa yang kamu tuai hendaklah kamu biarkan dibulirnya kecuali sedikit untuk kamu makan.\"",
+                numbers: ["سَبْعَ"],
+                numberValues: [7]
+            },
+            {
+                surah: "Yusuf",
+                ayat: 48,
+                arabicText: "ثُمَّ يَأْتِي مِن بَعْدِ ذَٰلِكَ سَبْعٌ شِدَادٌ يَأْكُلْنَ مَا قَدَّمْتُمْ لَهُنَّ إِلَّا قَلِيلًا مِّمَّا تُحْصِنُونَ",
+                translation: "Kemudian sesudah itu akan datang tujuh tahun yang amat sulit, yang menghabiskan apa yang kamu simpan untuk menghadapinya (tahun sulit), kecuali sedikit dari (bibit gandum) yang kamu simpan.",
+                numbers: ["سَبْعٌ"],
+                numberValues: [7]
+            },
+            {
+                surah: "Al-Kahf",
+                ayat: 22,
+                arabicText: "سَيَقُولُونَ ثَلَاثَةٌ رَّابِعُهُمْ كَلْبُهُمْ وَيَقُولُونَ خَمْسَةٌ سَادِسُهُمْ كَلْبُهُمْ رَجْمًا بِالْغَيْبِ ۖ وَيَقُولُونَ سَبْعَةٌ وَثَامِنُهُمْ كَلْبُهُمْ",
+                translation: "Nanti (ada orang yang) akan mengatakan (jumlah mereka) tiga orang yang keempat adalah anjingnya, dan (yang lain) mengatakan: (jumlah mereka) lima orang yang keenam adalah anjingnya, sebagai terkaan terhadap yang ghaib; dan (yang lain lagi) mengatakan: (jumlah mereka) tujuh orang yang kedelapan adalah anjingnya.",
+                numbers: ["ثَلَاثَةٌ", "خَمْسَةٌ", "سَبْعَةٌ"],
+                numberValues: [3, 5, 7]
+            },
+            {
+                surah: "Al-Kahf",
+                ayat: 25,
+                arabicText: "وَلَبِثُوا فِي كَهْفِهِمْ ثَلَاثَ مِائَةٍ سِنِينَ وَازْدَادُوا تِسْعًا",
+                translation: "Dan mereka tinggal dalam gua mereka tiga ratus tahun dan ditambah sembilan tahun (lagi).",
+                numbers: ["ثَلَاثَ", "مِائَةٍ", "تِسْعًا"],
+                numberValues: [3, 100, 9]
+            },
+            {
+                surah: "Al-Mujadilah",
+                ayat: 7,
+                arabicText: "أَلَمْ تَرَ أَنَّ اللَّهَ يَعْلَمُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۖ مَا يَكُونُ مِن نَّجْوَىٰ ثَلَاثَةٍ إِلَّا هُوَ رَابِعُهُمْ وَلَا خَمْسَةٍ إِلَّا هُوَ سَادِسُهُمْ",
+                translation: "Tidakkah kamu perhatikan, bahwa sesungguhnya Allah mengetahui apa yang ada di langit dan apa yang ada di bumi? Tiada pembicaraan rahasia antara tiga orang, melainkan Dia-lah yang keempatnya. Dan tiada (pembicaraan antara) lima orang, melainkan Dia-lah yang keenamnya.",
+                numbers: ["ثَلَاثَةٍ", "خَمْسَةٍ"],
+                numberValues: [3, 5]
+            },
+            {
+                surah: "At-Taubah",
+                ayat: 36,
+                arabicText: "إِنَّ عِدَّةَ الشُّهُورِ عِندَ اللَّهِ اثْنَا عَشَرَ شَهْرًا فِي كِتَابِ اللَّهِ يَوْمَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ",
+                translation: "Sesungguhnya bilangan bulan pada sisi Allah adalah dua belas bulan, dalam ketetapan Allah di waktu Dia menciptakan langit dan bumi.",
+                numbers: ["اثْنَا", "عَشَرَ"],
+                numberValues: [12, 12]
+            },
+            {
+                surah: "Al-Isra",
+                ayat: 101,
+                arabicText: "وَلَقَدْ آتَيْنَا مُوسَىٰ تِسْعَ آيَاتٍ بَيِّنَاتٍ",
+                translation: "Dan sesungguhnya telah Kami berikan kepada Musa sembilan mukjizat yang nyata.",
+                numbers: ["تِسْعَ"],
+                numberValues: [9]
+            }
+        ];
+
+        let filteredVerses = [...versesData];
+        let allNumbers = [];
+
+        // Initialize the application
+        function init() {
+            populateNumberFilter();
+            displayVerses(filteredVerses);
+            updateStatistics();
+            setupEventListeners();
+        }
+
+        // Populate number filter dropdown
+        function populateNumberFilter() {
+            allNumbers = [...new Set(versesData.flatMap(verse => verse.numberValues))].sort((a, b) => a - b);
+            const numberFilter = document.getElementById('numberFilter');
+            
+            allNumbers.forEach(num => {
+                const option = document.createElement('option');
+                option.value = num;
+                option.textContent = num;
+                numberFilter.appendChild(option);
+            });
+        }
+
+        // Highlight numbers in Arabic text
+        function highlightNumbers(arabicText, numbers) {
+            let highlightedText = arabicText;
+            numbers.forEach(number => {
+                const regex = new RegExp(number, 'g');
+                highlightedText = highlightedText.replace(regex, `<span class="number-highlight">${number}</span>`);
+            });
+            return highlightedText;
+        }
+
+        // Display verses
+        function displayVerses(verses) {
+            const container = document.getElementById('versesContainer');
+            const noResults = document.getElementById('noResults');
+            
+            if (verses.length === 0) {
+                container.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            container.innerHTML = verses.map(verse => `
+                <div class="bg-white rounded-lg shadow-md p-6 fade-in hover:shadow-lg transition-shadow duration-200">
+                    <div class="flex flex-col md:flex-row md:items-start md:justify-between mb-4">
+                        <div class="mb-2 md:mb-0">
+                            <h3 class="text-lg font-semibold text-emerald-800">${verse.surah}</h3>
+                            <p class="text-sm text-gray-600">Ayat ${verse.ayat}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${verse.numberValues.map(num => `
+                                <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full text-xs font-medium">
+                                    ${num}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="arabic-text text-2xl leading-relaxed text-gray-800 mb-3 p-4 bg-gray-50 rounded-lg">
+                            ${highlightNumbers(verse.arabicText, verse.numbers)}
+                        </div>
+                        <p class="text-gray-700 leading-relaxed">${verse.translation}</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateStatistics();
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalAyat = versesData.length;
+            const totalBilangan = allNumbers.length;
+            const totalSurah = [...new Set(versesData.map(verse => verse.surah))].length;
+            const displayedAyat = filteredVerses.length;
+            
+            document.getElementById('totalAyat').textContent = totalAyat;
+            document.getElementById('totalBilangan').textContent = totalBilangan;
+            document.getElementById('totalSurah').textContent = totalSurah;
+            document.getElementById('displayedAyat').textContent = displayedAyat;
+        }
+
+        // Filter verses
+        function filterVerses() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const selectedNumber = document.getElementById('numberFilter').value;
+            
+            filteredVerses = versesData.filter(verse => {
+                const matchesSearch = !searchTerm || 
+                    verse.surah.toLowerCase().includes(searchTerm) ||
+                    verse.translation.toLowerCase().includes(searchTerm);
+                
+                const matchesNumber = !selectedNumber || 
+                    verse.numberValues.includes(parseInt(selectedNumber));
+                
+                return matchesSearch && matchesNumber;
+            });
+            
+            displayVerses(filteredVerses);
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('numberFilter').value = '';
+            filteredVerses = [...versesData];
+            displayVerses(filteredVerses);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterVerses);
+            document.getElementById('numberFilter').addEventListener('change', filterVerses);
+            document.getElementById('resetBtn').addEventListener('click', resetFilters);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97208f7ef780c6f3',t:'MTc1NTY3ODk2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
